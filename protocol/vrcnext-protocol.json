@@ -1,7 +1,7 @@
 {
   "source": {
     "repository": "https://github.com/shinyflvre/VRCNext",
-    "commit": "07ebff1489694270d0e323b5fea67e202b311198"
+    "commit": "5815eea3b1370341efd04645c24a29343a68e89c"
   },
   "windowsOnly": {
     "prefixes": [
@@ -182,6 +182,8 @@
       "avatarViewList",
       "avfDescEdit",
       "avfDescView",
+      "avfImpostorEdit",
+      "avfImpostorView",
       "avfInfoView",
       "avfNameEdit",
       "avfNameView",
@@ -333,8 +335,11 @@
       "chatPanelList",
       "ciAgeGateEnabled",
       "ciAgeGateRow",
+      "ciCategory",
+      "ciCategoryWrap",
       "ciCreateBtn",
       "ciCreateJoinBtn",
+      "ciDescription",
       "ciGroupId",
       "ciGroupList",
       "ciGroupOptions",
@@ -343,6 +348,9 @@
       "ciGroupSubPillsWrap",
       "ciGroupTypeValue",
       "ciInstanceName",
+      "ciLangAddRow",
+      "ciLangChips",
+      "ciLangSelect",
       "ciMinPerf",
       "ciMinPerfRow",
       "ciQueueEnabled",
@@ -350,10 +358,12 @@
       "ciRegion",
       "ciTypePills",
       "ciTypeValue",
+      "ciVibeAddRow",
+      "ciVibeChips",
+      "ciVibeSelect",
       "clock",
       "clockDate",
       "consoleInput",
-      "crashLogPreview",
       "createInstanceContent",
       "ct_",
       "ct_js_",
@@ -658,6 +668,7 @@
       "ftGpsDetailContent",
       "ftGpsTabAlso",
       "gdBannedList",
+      "gdInstanceHistory",
       "gdLogsList",
       "gdLogsLoadMore",
       "gdMembersList",
@@ -796,6 +807,7 @@
       "instancePlayersNum",
       "instancePlayersSearch",
       "instancePlayersTitle",
+      "invCategoryBar",
       "invContent_direct",
       "invDeleteModal",
       "invDirectDesc",
@@ -821,6 +833,7 @@
       "invMsg_",
       "invPhotoLabel",
       "invPhotoSection",
+      "invRequestTitle",
       "invSendBtn",
       "invTab_direct",
       "invTab_message",
@@ -983,7 +996,6 @@
       "modal2FAMsg",
       "modalAvatarDetail",
       "modalChangelog",
-      "modalCrash",
       "modalCreateInstance",
       "modalDetail",
       "modalDetail2",
@@ -999,13 +1011,17 @@
       "modalMessageTemplates",
       "modalMyInstance",
       "modalMyProfile",
+      "modalMyReports",
       "modalNavBackdrop",
       "modalNewsArticle",
+      "modalPurchaseHistory",
       "modalReconnect",
       "modalReconnectConfirm",
       "modalReconnectError",
       "modalReconnectMsg",
       "modalReconnectPass",
+      "modalReportUser",
+      "modalRewardCode",
       "modalStatus",
       "modalSwitchAccount",
       "modalSwitchAccountConfirm",
@@ -1014,6 +1030,11 @@
       "modalVrcConfig",
       "modalVrcLaunchOptions",
       "modalWorldDetail",
+      "mrList",
+      "mrPaginatorBar",
+      "mrTabClosed",
+      "mrTabOpen",
+      "mrTypeFilter",
       "msgrAvatar",
       "msgrAvatarWrap",
       "msgrCharCount",
@@ -1074,6 +1095,9 @@
       "mypHmStatusWrap",
       "mypHmView",
       "mypInfoCols",
+      "mypInfosEdit",
+      "mypInfosSaveBtn",
+      "mypInfosView",
       "mypInsightsPersons",
       "mypInsightsWorlds",
       "mypLangAddRow",
@@ -1088,6 +1112,7 @@
       "mypMiniTl",
       "mypOwnGroupsGrid",
       "mypOwnGroupsPaginatorBar",
+      "mypPrivacy_",
       "mypPronounsEdit",
       "mypPronounsInput",
       "mypPronounsView",
@@ -1204,6 +1229,12 @@
       "peopleViewGrid",
       "peopleViewList",
       "perfRestartHint",
+      "phFilterWrap",
+      "phList",
+      "phPaginatorBar",
+      "phTabCredits",
+      "phTabPurchases",
+      "phTypeFilter",
       "photoDetailModal",
       "photoDirInput",
       "pinsDropdown",
@@ -1220,6 +1251,8 @@
       "ptHex_",
       "ptName",
       "ptPreview",
+      "rcCode",
+      "rcRedeemBtn",
       "recentAvatarSearchInput",
       "recentSeenGrid",
       "recentSeenSearchInput",
@@ -1233,6 +1266,13 @@
       "rsIcon",
       "rsidebar",
       "rsidebarResizer",
+      "ruCategory",
+      "ruCategoryWrap",
+      "ruDesc",
+      "ruDetails",
+      "ruReason",
+      "ruReasonWrap",
+      "ruSendBtn",
       "rwBg",
       "rwBody",
       "rwCount",
@@ -1265,7 +1305,6 @@
       "setCbAutoStartVR",
       "setClockEnabled",
       "setCloseWithVrc",
-      "setCommentsOnWorlds",
       "setCustomFont",
       "setDateEnabled",
       "setDbAutoBackupCycle",
@@ -1332,7 +1371,6 @@
       "setRememberWindowSize",
       "setRestartAfterCrash",
       "setSearchDebounceMs",
-      "setSendCrashData",
       "setSeparateFavoriteFriends",
       "setSfAutoStartVR",
       "setShowApiHealth",
@@ -1853,14 +1891,8 @@
       "vroWaterMinutes",
       "vroWidth",
       "vroWidthVal",
-      "wcCharCount",
-      "wcCompose",
-      "wcInput",
-      "wcList",
-      "wcPaginatorBar",
-      "wcPostBtn",
       "wd-banner-slot",
-      "wdCommentsCount",
+      "wdCapacityInput",
       "wdDescInput",
       "wdFavBtn",
       "wdFavGroupList",
@@ -1871,8 +1903,14 @@
       "wdInstanceHistory",
       "wdInstancesRefreshBtn",
       "wdNameInput",
+      "wdPersistDeleteBtn",
+      "wdPersistStatus",
       "wdPhotosGrid",
       "wdPhotosPaginatorBar",
+      "wdPublicHint",
+      "wdPublicSelect",
+      "wdPublicWrap",
+      "wdRecommendedInput",
       "wdTabInfo",
       "wdTabInsights",
       "wdTabInstances",
@@ -1900,6 +1938,8 @@
       "wd_s4",
       "wdfDescEdit",
       "wdfDescView",
+      "wdfInfosEdit",
+      "wdfInfosView",
       "wdfNameEdit",
       "wdfNameView",
       "wdfTagsEdit",
@@ -1933,6 +1973,13 @@
       "worldCreateLocalPanel",
       "worldCreateLocalWrap",
       "worldDetailContent",
+      "worldDiscoverArea",
+      "worldDiscoverGrid",
+      "worldDiscoverPaginatorBar",
+      "worldDiscoverPopular",
+      "worldDiscoverRefreshBtn",
+      "worldDiscoverRefreshLabel",
+      "worldDiscoverWorlds",
       "worldEditAddFavBtn",
       "worldEditAddFavPicker",
       "worldEditAddFavWrap",
@@ -1947,6 +1994,7 @@
       "worldEditSelectAllBtn",
       "worldFavArea",
       "worldFilterBtns",
+      "worldFilterDiscover",
       "worldFilterFav",
       "worldFilterFavCount",
       "worldFilterMine",
@@ -2272,11 +2320,13 @@
       "cl-version-badge",
       "clickable",
       "clip",
+      "closed",
       "collapsed",
       "collapsing",
       "compact",
       "confirm-pending",
       "content",
+      "credits",
       "current",
       "cursor-custom",
       "custom",
@@ -2432,6 +2482,7 @@
       "del",
       "detected",
       "disabled",
+      "discover",
       "dli-hidden",
       "do-not-disturb",
       "done",
@@ -2586,6 +2637,7 @@
       "fd-tab",
       "fd-tab-badge",
       "fd-tabs",
+      "fd-tabs-toolbar",
       "fd-vrc-badge-icon",
       "fd-vrc-badge-tip-desc",
       "fd-vrc-badge-tip-img",
@@ -2821,6 +2873,7 @@
       "inv-world-info",
       "inv-world-name",
       "invMsg_",
+      "inventory",
       "invite",
       "ip-age",
       "ip-avatar-link",
@@ -3008,6 +3061,7 @@
       "mi-header-actions",
       "mi-inst-display-name",
       "mi-inst-display-name-text",
+      "mi-inst-meta",
       "mi-inst-occ",
       "mi-inst-perf",
       "mi-inst-platforms",
@@ -3422,6 +3476,7 @@
       "pm-toggle-label",
       "pm-toggles",
       "popout-open",
+      "popular",
       "primary",
       "private",
       "profile-effect-deco",
@@ -3434,6 +3489,7 @@
       "pt-row",
       "pt-stripes",
       "public",
+      "purchases",
       "rank-known",
       "rank-new",
       "rank-trusted",
@@ -4190,29 +4246,6 @@
       "w70",
       "w85",
       "warn",
-      "wc-avatar-wrap",
-      "wc-card",
-      "wc-char-low",
-      "wc-char-warn",
-      "wc-charcount",
-      "wc-compose",
-      "wc-compose-row",
-      "wc-date",
-      "wc-del-x",
-      "wc-down",
-      "wc-empty",
-      "wc-foot",
-      "wc-head",
-      "wc-inputwrap",
-      "wc-item",
-      "wc-list",
-      "wc-main",
-      "wc-name",
-      "wc-score",
-      "wc-text",
-      "wc-up",
-      "wc-vote",
-      "wc-votes",
       "wd-compact-row",
       "wd-create-select",
       "wd-edit-action",
@@ -4439,7 +4472,7 @@
       "args": [
         "target"
       ],
-      "argsComplete": true
+      "argsComplete": false
     },
     "chatboxConfig": {
       "windowsOnly": true,
@@ -4501,16 +4534,6 @@
       "windowsOnly": false,
       "args": [],
       "argsComplete": false
-    },
-    "commentsApi": {
-      "windowsOnly": false,
-      "args": [
-        "body",
-        "method",
-        "query",
-        "reqId"
-      ],
-      "argsComplete": true
     },
     "consoleCommand": {
       "windowsOnly": false,
@@ -4604,11 +4627,6 @@
       "args": [
         "ids"
       ],
-      "argsComplete": true
-    },
-    "dismissCrashReport": {
-      "windowsOnly": false,
-      "args": [],
       "argsComplete": true
     },
     "dpStart": {
@@ -4857,6 +4875,13 @@
       ],
       "argsComplete": true
     },
+    "getTimelineForGroup": {
+      "windowsOnly": false,
+      "args": [
+        "groupId"
+      ],
+      "argsComplete": true
+    },
     "getTimelineForUser": {
       "windowsOnly": false,
       "args": [
@@ -4998,6 +5023,7 @@
     "invGetInventory": {
       "windowsOnly": false,
       "args": [
+        "category",
         "force"
       ],
       "argsComplete": true
@@ -5345,7 +5371,6 @@
       "args": [
         "avtrdbReport",
         "avtrdbSubmit",
-        "comments",
         "icuReport",
         "icuSubmit",
         "report",
@@ -5395,11 +5420,6 @@
         "query",
         "type"
       ],
-      "argsComplete": true
-    },
-    "sendCrashReport": {
-      "windowsOnly": false,
-      "args": [],
       "argsComplete": true
     },
     "setDesktopBackground": {
@@ -5499,7 +5519,7 @@
       "args": [
         "path"
       ],
-      "argsComplete": true
+      "argsComplete": false
     },
     "sfConfig": {
       "windowsOnly": true,
@@ -5839,6 +5859,14 @@
       ],
       "argsComplete": true
     },
+    "vrcAvatarImpostor": {
+      "windowsOnly": false,
+      "args": [
+        "avatarId",
+        "op"
+      ],
+      "argsComplete": true
+    },
     "vrcBanGroupMember": {
       "windowsOnly": false,
       "args": [
@@ -5967,13 +5995,12 @@
         "andJoin",
         "groupAccessType",
         "groupId",
-        "instanceName",
         "minAvatarPerf",
         "queueEnabled",
         "region",
         "worldId"
       ],
-      "argsComplete": true
+      "argsComplete": false
     },
     "vrcCreateGroupPost": {
       "windowsOnly": false,
@@ -6009,7 +6036,7 @@
         "type",
         "worldId"
       ],
-      "argsComplete": true
+      "argsComplete": false
     },
     "vrcCreateLocalGroup": {
       "windowsOnly": false,
@@ -6079,6 +6106,13 @@
       ],
       "argsComplete": true
     },
+    "vrcDeleteWorldPersistentData": {
+      "windowsOnly": false,
+      "args": [
+        "worldId"
+      ],
+      "argsComplete": true
+    },
     "vrcFollowEvent": {
       "windowsOnly": false,
       "args": [
@@ -6098,6 +6132,14 @@
     "vrcFriendFetchState": {
       "windowsOnly": false,
       "args": [],
+      "argsComplete": true
+    },
+    "vrcFriendRequestAction": {
+      "windowsOnly": false,
+      "args": [
+        "op",
+        "userId"
+      ],
       "argsComplete": true
     },
     "vrcGetActiveWorlds": {
@@ -6180,6 +6222,11 @@
       ],
       "argsComplete": true
     },
+    "vrcGetCreditActivity": {
+      "windowsOnly": false,
+      "args": [],
+      "argsComplete": true
+    },
     "vrcGetCurrentInstance": {
       "windowsOnly": false,
       "args": [],
@@ -6221,6 +6268,13 @@
       "argsComplete": true
     },
     "vrcGetFriendPreview": {
+      "windowsOnly": false,
+      "args": [
+        "userId"
+      ],
+      "argsComplete": true
+    },
+    "vrcGetFriendStatus": {
       "windowsOnly": false,
       "args": [
         "userId"
@@ -6286,6 +6340,19 @@
       ],
       "argsComplete": false
     },
+    "vrcGetInstanceCounts": {
+      "windowsOnly": false,
+      "args": [
+        "location",
+        "userId"
+      ],
+      "argsComplete": true
+    },
+    "vrcGetInstanceCreateOptions": {
+      "windowsOnly": false,
+      "args": [],
+      "argsComplete": true
+    },
     "vrcGetInstanceDetail": {
       "windowsOnly": false,
       "args": [
@@ -6296,6 +6363,7 @@
     "vrcGetInviteMessages": {
       "windowsOnly": false,
       "args": [
+        "messageType",
         "userId"
       ],
       "argsComplete": true
@@ -6335,6 +6403,17 @@
       "windowsOnly": false,
       "args": [],
       "argsComplete": false
+    },
+    "vrcGetMyReports": {
+      "windowsOnly": false,
+      "args": [
+        "closedOnly",
+        "n",
+        "offset",
+        "requestId",
+        "type"
+      ],
+      "argsComplete": true
     },
     "vrcGetMyWorlds": {
       "windowsOnly": false,
@@ -6385,6 +6464,11 @@
       "args": [],
       "argsComplete": true
     },
+    "vrcGetPurchaseHistory": {
+      "windowsOnly": false,
+      "args": [],
+      "argsComplete": true
+    },
     "vrcGetRecentAvatars": {
       "windowsOnly": false,
       "args": [],
@@ -6396,6 +6480,11 @@
       "argsComplete": true
     },
     "vrcGetRecentWorlds": {
+      "windowsOnly": false,
+      "args": [],
+      "argsComplete": true
+    },
+    "vrcGetReportOptions": {
       "windowsOnly": false,
       "args": [],
       "argsComplete": true
@@ -6464,6 +6553,13 @@
       ],
       "argsComplete": true
     },
+    "vrcGetWorldDiscover": {
+      "windowsOnly": false,
+      "args": [
+        "mode"
+      ],
+      "argsComplete": true
+    },
     "vrcGetWorldFavGroups": {
       "windowsOnly": false,
       "args": [],
@@ -6476,6 +6572,14 @@
         "worldId"
       ],
       "argsComplete": false
+    },
+    "vrcGetWorldManageInfo": {
+      "windowsOnly": false,
+      "args": [
+        "own",
+        "worldId"
+      ],
+      "argsComplete": true
     },
     "vrcHideAvatar": {
       "windowsOnly": false,
@@ -6665,6 +6769,13 @@
       ],
       "argsComplete": true
     },
+    "vrcRedeemReward": {
+      "windowsOnly": false,
+      "args": [
+        "code"
+      ],
+      "argsComplete": true
+    },
     "vrcRefreshFriends": {
       "windowsOnly": false,
       "args": [],
@@ -6720,6 +6831,16 @@
     "vrcRequestInvite": {
       "windowsOnly": false,
       "args": [
+        "requestSlot",
+        "userId"
+      ],
+      "argsComplete": true
+    },
+    "vrcRequestInviteWithPhoto": {
+      "windowsOnly": false,
+      "args": [
+        "fileUrl",
+        "requestSlot",
         "userId"
       ],
       "argsComplete": true
@@ -6886,11 +7007,26 @@
       ],
       "argsComplete": true
     },
+    "vrcSetPrivacySettings": {
+      "windowsOnly": false,
+      "args": [
+        "fields"
+      ],
+      "argsComplete": true
+    },
     "vrcSetProfileDecoration": {
       "windowsOnly": false,
       "args": [
         "field",
         "value"
+      ],
+      "argsComplete": true
+    },
+    "vrcSetWorldPublished": {
+      "windowsOnly": false,
+      "args": [
+        "publish",
+        "worldId"
       ],
       "argsComplete": true
     },
@@ -6920,6 +7056,16 @@
     "vrcStopSnipe": {
       "windowsOnly": false,
       "args": [],
+      "argsComplete": true
+    },
+    "vrcSubmitUserReport": {
+      "windowsOnly": false,
+      "args": [
+        "category",
+        "description",
+        "reason",
+        "userId"
+      ],
       "argsComplete": true
     },
     "vrcUnbanGroupMember": {
@@ -7043,6 +7189,7 @@
       "windowsOnly": false,
       "args": [
         "message",
+        "messageType",
         "slot",
         "userId"
       ],
@@ -7113,8 +7260,10 @@
     "vrcUpdateWorld": {
       "windowsOnly": false,
       "args": [
+        "capacity",
         "description",
         "name",
+        "recommendedCapacity",
         "tags",
         "worldId"
       ],
@@ -7150,21 +7299,6 @@
         "userId"
       ],
       "argsComplete": true
-    },
-    "vrcnPlusGetTheme": {
-      "windowsOnly": false,
-      "args": [
-        "userId"
-      ],
-      "argsComplete": true
-    },
-    "vrcnPlusSaveTheme": {
-      "windowsOnly": false,
-      "args": [
-        "colors",
-        "userId"
-      ],
-      "argsComplete": false
     },
     "vroAutoSave": {
       "windowsOnly": true,
@@ -7591,21 +7725,6 @@
       ],
       "sentFrom": [
         "main/ChatboxController.cs"
-      ]
-    },
-    "commentsApiResult": {
-      "fields": [
-        "data",
-        "reqId",
-        "status"
-      ],
-      "knownFields": [
-        "data",
-        "reqId",
-        "status"
-      ],
-      "sentFrom": [
-        "main/FriendsController.cs"
       ]
     },
     "consoleOutput": {
@@ -8339,6 +8458,7 @@
     "invInventory": {
       "fields": null,
       "knownFields": [
+        "category",
         "error",
         "items"
       ],
@@ -8685,6 +8805,19 @@
       "knownFields": [],
       "sentFrom": [
         "main/AuthController.cs"
+      ]
+    },
+    "localHttpInfo": {
+      "fields": [
+        "port",
+        "token"
+      ],
+      "knownFields": [
+        "port",
+        "token"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
       ]
     },
     "log": {
@@ -9071,17 +9204,6 @@
         "main/AuthController.cs"
       ]
     },
-    "showCrashModal": {
-      "fields": [
-        "preview"
-      ],
-      "knownFields": [
-        "preview"
-      ],
-      "sentFrom": [
-        "main/AppShell.cs"
-      ]
-    },
     "smartSearchAnswer": {
       "fields": [
         "alternatives",
@@ -9326,6 +9448,19 @@
         "main/TimelineController.cs"
       ]
     },
+    "timelineForGroup": {
+      "fields": [
+        "events",
+        "groupId"
+      ],
+      "knownFields": [
+        "events",
+        "groupId"
+      ],
+      "sentFrom": [
+        "main/TimelineController.cs"
+      ]
+    },
     "timelineForUser": {
       "fields": [
         "events",
@@ -9407,7 +9542,6 @@
         "ok"
       ],
       "sentFrom": [
-        "main/AppShell.cs",
         "main/AuthController.cs",
         "main/ChatboxController.cs",
         "main/FrameShotController.cs",
@@ -9675,6 +9809,7 @@
         "groupJoined",
         "location",
         "message",
+        "messageKey",
         "postId",
         "roleId",
         "success",
@@ -9687,6 +9822,7 @@
         "groupJoined",
         "location",
         "message",
+        "messageKey",
         "postId",
         "roleId",
         "success",
@@ -9976,6 +10112,21 @@
         "main/MessageRouter.cs"
       ]
     },
+    "vrcAvatarImpostorResult": {
+      "fields": [
+        "avatarId",
+        "ok",
+        "op"
+      ],
+      "knownFields": [
+        "avatarId",
+        "ok",
+        "op"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcAvatarInfo": {
       "fields": [
         "avatarAuthor",
@@ -10213,6 +10364,19 @@
         "main/MessageRouter.cs"
       ]
     },
+    "vrcCreditActivity": {
+      "fields": [
+        "ok",
+        "transactions"
+      ],
+      "knownFields": [
+        "ok",
+        "transactions"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcCredits": {
       "fields": [
         "balance"
@@ -10233,6 +10397,7 @@
         "error",
         "instanceType",
         "location",
+        "meta",
         "minAvatarPerf",
         "nUsers",
         "ownerGroup",
@@ -10252,6 +10417,7 @@
         "error",
         "instanceType",
         "location",
+        "meta",
         "minAvatarPerf",
         "nUsers",
         "ownerGroup",
@@ -10488,6 +10654,40 @@
       ],
       "sentFrom": [
         "main/FriendsController.cs"
+      ]
+    },
+    "vrcFriendRequestResult": {
+      "fields": [
+        "gone",
+        "ok",
+        "op",
+        "userId"
+      ],
+      "knownFields": [
+        "gone",
+        "ok",
+        "op",
+        "userId"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcFriendStatus": {
+      "fields": [
+        "incoming",
+        "ok",
+        "outgoing",
+        "userId"
+      ],
+      "knownFields": [
+        "incoming",
+        "ok",
+        "outgoing",
+        "userId"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
       ]
     },
     "vrcFriendUpdate": {
@@ -10915,6 +11115,38 @@
         "main/FriendsController.cs"
       ]
     },
+    "vrcInstanceCounts": {
+      "fields": [
+        "capacity",
+        "location",
+        "minAvatarPerf",
+        "userCount",
+        "userId"
+      ],
+      "knownFields": [
+        "capacity",
+        "location",
+        "minAvatarPerf",
+        "userCount",
+        "userId"
+      ],
+      "sentFrom": [
+        "main/FriendsController.cs"
+      ]
+    },
+    "vrcInstanceCreateOptions": {
+      "fields": [
+        "categories",
+        "vibes"
+      ],
+      "knownFields": [
+        "categories",
+        "vibes"
+      ],
+      "sentFrom": [
+        "main/InstanceController.cs"
+      ]
+    },
     "vrcInteractOffList": {
       "fields": null,
       "knownFields": [],
@@ -11182,6 +11414,25 @@
         "main/AuthController.cs"
       ]
     },
+    "vrcMyReports": {
+      "fields": [
+        "hasNext",
+        "ok",
+        "requestId",
+        "results",
+        "totalCount"
+      ],
+      "knownFields": [
+        "hasNext",
+        "ok",
+        "requestId",
+        "results",
+        "totalCount"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcMyWorlds": {
       "fields": null,
       "knownFields": [],
@@ -11335,6 +11586,19 @@
         "main/AuthController.cs"
       ]
     },
+    "vrcPrivacySettingResult": {
+      "fields": [
+        "fields",
+        "ok"
+      ],
+      "knownFields": [
+        "fields",
+        "ok"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcProfileBackgroundUpdated": {
       "fields": [
         "backgroundGradientBottom",
@@ -11424,6 +11688,43 @@
         "languages",
         "pronouns",
         "success"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcPurchaseHistory": {
+      "fields": [
+        "ok",
+        "purchases"
+      ],
+      "knownFields": [
+        "ok",
+        "purchases"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcRedeemRewardResult": {
+      "fields": [
+        "ok"
+      ],
+      "knownFields": [
+        "ok"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcReportOptions": {
+      "fields": [
+        "categories",
+        "ok"
+      ],
+      "knownFields": [
+        "categories",
+        "ok"
       ],
       "sentFrom": [
         "main/MessageRouter.cs"
@@ -11650,6 +11951,8 @@
         "currentAvatarImageUrl",
         "dateJoined",
         "displayName",
+        "hasDiscordFriendsOptOut",
+        "hasSharedConnectionsOptOut",
         "homeLocation",
         "iconFrame",
         "iconFrameUrl",
@@ -11686,6 +11989,8 @@
         "currentAvatarImageUrl",
         "dateJoined",
         "displayName",
+        "hasDiscordFriendsOptOut",
+        "hasSharedConnectionsOptOut",
         "homeLocation",
         "iconFrame",
         "iconFrameUrl",
@@ -11752,6 +12057,17 @@
       "knownFields": [],
       "sentFrom": [
         "main/FriendsController.cs"
+      ]
+    },
+    "vrcUserReportResult": {
+      "fields": [
+        "ok"
+      ],
+      "knownFields": [
+        "ok"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
       ]
     },
     "vrcWorldDeleteResult": {
@@ -11845,6 +12161,21 @@
         "main/MessageRouter.cs"
       ]
     },
+    "vrcWorldDiscover": {
+      "fields": [
+        "mode",
+        "ok",
+        "worlds"
+      ],
+      "knownFields": [
+        "mode",
+        "ok",
+        "worlds"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcWorldFavGroups": {
       "fields": null,
       "knownFields": [],
@@ -11899,6 +12230,51 @@
         "main/InstanceController.cs"
       ]
     },
+    "vrcWorldManageInfo": {
+      "fields": [
+        "canPublish",
+        "hasPersistentData",
+        "worldId"
+      ],
+      "knownFields": [
+        "canPublish",
+        "hasPersistentData",
+        "worldId"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcWorldPersistResult": {
+      "fields": [
+        "ok",
+        "worldId"
+      ],
+      "knownFields": [
+        "ok",
+        "worldId"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
+    "vrcWorldPublishResult": {
+      "fields": [
+        "ok",
+        "publish",
+        "tags",
+        "worldId"
+      ],
+      "knownFields": [
+        "ok",
+        "publish",
+        "tags",
+        "worldId"
+      ],
+      "sentFrom": [
+        "main/MessageRouter.cs"
+      ]
+    },
     "vrcWorldUnfavoriteResult": {
       "fields": [
         "ok",
@@ -11914,18 +12290,22 @@
     },
     "vrcWorldUpdateResult": {
       "fields": [
+        "capacity",
         "description",
         "error",
         "name",
         "ok",
+        "recommendedCapacity",
         "tags",
         "worldId"
       ],
       "knownFields": [
+        "capacity",
         "description",
         "error",
         "name",
         "ok",
+        "recommendedCapacity",
         "tags",
         "worldId"
       ],
@@ -11948,38 +12328,6 @@
       ],
       "knownFields": [
         "isPlus",
-        "userId"
-      ],
-      "sentFrom": [
-        "main/VRCNPlusController.cs"
-      ]
-    },
-    "vrcnPlusSaveResult": {
-      "fields": [
-        "error",
-        "ok",
-        "theme",
-        "userId"
-      ],
-      "knownFields": [
-        "error",
-        "ok",
-        "theme",
-        "userId"
-      ],
-      "sentFrom": [
-        "main/VRCNPlusController.cs"
-      ]
-    },
-    "vrcnPlusTheme": {
-      "fields": [
-        "source",
-        "theme",
-        "userId"
-      ],
-      "knownFields": [
-        "source",
-        "theme",
         "userId"
       ],
       "sentFrom": [
