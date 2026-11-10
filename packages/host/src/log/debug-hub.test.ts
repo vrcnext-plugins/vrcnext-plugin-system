@@ -59,6 +59,64 @@ test('restores original console when disabled', () => {
   assert.equal(sink.records.length, countBefore);
 });
 
+test('console.log is mirrored only when opted in, and only while debug is on', () => {
+  const logged = (text: string): boolean => sink.records.some((r) => r.scope === 'console' && r.message.includes(text));
+
+  hub.enabled = true;
+  console.log('plain-one', { a: 1 });
+  assert.equal(logged('plain-one'), false, 'off by default');
+
+  hub.mirrorConsoleLog = true;
+  console.log('plain-two', { a: 1 });
+  const rec = sink.records.find((r) => r.message.includes('plain-two'));
+  assert.ok(rec);
+  assert.equal(rec.level, 'debug');
+  assert.ok(rec.message.includes('{"a":1}'), 'objects are written as JSON');
+
+  hub.enabled = false;
+  console.log('plain-three');
+  assert.equal(logged('plain-three'), false, 'debug off unhooks it too');
+  assert.equal(hub.mirrorConsoleLog, true, 'the choice survives for next time');
+});
+
+test('the console.log choice persists across a reload', () => {
+  hub.enabled = true;
+  hub.mirrorConsoleLog = true;
+  hub.dispose();
+  const next = new DebugHub(sink);
+  assert.equal(next.mirrorConsoleLog, true);
+  console.log('after-reload');
+  assert.ok(sink.records.some((r) => r.message.includes('after-reload')));
+  next.dispose();
+});
+
+test('uncaught errors and unhandled rejections are recorded while enabled', () => {
+  const target = new EventTarget();
+  const g = globalThis as Record<string, unknown>;
+  g['addEventListener'] = target.addEventListener.bind(target);
+  g['removeEventListener'] = target.removeEventListener.bind(target);
+  try {
+    const own = new DebugHub(sink);
+    own.enabled = true;
+    const err = Object.assign(new Event('error'), { error: new Error('kaboom'), filename: 'app.js', lineno: 3, colno: 7 });
+    target.dispatchEvent(err);
+    const rej = Object.assign(new Event('unhandledrejection'), { reason: 'nope' });
+    target.dispatchEvent(rej);
+    const uncaught = sink.records.filter((r) => r.scope === 'uncaught');
+    assert.equal(uncaught.length, 2);
+    assert.ok(uncaught[0]?.message.includes('kaboom') && uncaught[0].message.includes('app.js:3:7'));
+    assert.ok(uncaught[1]?.message.includes('nope'));
+
+    own.enabled = false;
+    target.dispatchEvent(Object.assign(new Event('error'), { message: 'later' }));
+    assert.equal(sink.records.filter((r) => r.scope === 'uncaught').length, 2, 'listeners removed');
+    own.dispose();
+  } finally {
+    delete g['addEventListener'];
+    delete g['removeEventListener'];
+  }
+});
+
 test('logs UI events only when enabled', () => {
   hub.enabled = false;
   hub.logUi('Button clicked', 'Sidebar');

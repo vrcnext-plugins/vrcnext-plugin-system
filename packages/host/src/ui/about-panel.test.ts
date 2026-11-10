@@ -53,7 +53,7 @@ function harness(status: 'connected' | 'disconnected' = 'connected'): Harness {
     manager,
     sink: { records: [] },
     native: { status, describe: () => ({ version: '0.4.0' }), onStatus: () => () => undefined },
-    debugHub: { enabled: false },
+    debugHub: { enabled: false, mirrorConsoleLog: false },
     isLinux: () => true,
     openUrl: () => undefined,
   } as unknown as AboutPanelDeps;

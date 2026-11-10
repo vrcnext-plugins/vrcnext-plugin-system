@@ -94,7 +94,14 @@ export class AboutPanel {
       row(
         'Verbose debug logging',
         toggle(debugHub.enabled, (next) => { debugHub.enabled = next; }),
-        'Writes debug lines from the host and from plugins — the picture a report chose, the payload a webhook is about to get — and mirrors console errors and UI interactions, into the host log and the bridge’s plugins.log.',
+        'Writes debug lines from the host and from plugins — the picture a report chose, the payload a webhook is about to get — and mirrors console errors, uncaught page errors and UI interactions, into the host log and the bridge’s plugins.log.',
+      ),
+    );
+    panel.appendChild(
+      row(
+        'Also mirror console.log',
+        toggle(debugHub.mirrorConsoleLog, (next) => { debugHub.mirrorConsoleLog = next; }),
+        'Copies every plain console.log from the page, VRCNext’s own included, as debug lines. Noisy; only takes effect while verbose debug logging is on.',
       ),
     );
     return panel;
