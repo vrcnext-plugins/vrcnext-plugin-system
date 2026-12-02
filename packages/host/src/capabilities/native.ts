@@ -17,6 +17,11 @@
  * forces a CORS preflight. That is half of the daemon's defence against arbitrary web pages
  * reaching it; the socket has no preflight, so the daemon checks its `Origin` header instead.
  *
+ * VRCNext on Windows loads the page from `file://`, so the browser sends `Origin: null`, which
+ * the bridge (0.6.4 and later) admits on the socket upgrade only, never on `/v1/health`. On such
+ * a page a failed HTTP probe is followed by a socket probe: open `/v1/ws`, take the open as "a
+ * daemon is there", and close without a hello.
+ *
  * # Pairing
  *
  * The socket's first frame is a `hello` carrying the pairing token from `localStorage`. A
@@ -80,6 +85,15 @@ function writeStored(key: string, value: string | undefined): boolean {
     if (value === undefined) globalThis.localStorage.removeItem(key);
     else globalThis.localStorage.setItem(key, value);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether this page's origin is opaque (`null`), as VRCNext's `file://` page on Windows is. */
+function opaqueOrigin(): boolean {
+  try {
+    return globalThis.location.origin === 'null';
   } catch {
     return false;
   }
@@ -290,7 +304,7 @@ export class BridgeClient {
       this.#probed = (health as { ok?: unknown }).ok === true;
     } catch {
       // Not running is a normal state and not worth a warning on every boot.
-      this.#probed = false;
+      this.#probed = opaqueOrigin() ? await this.#probeSocket() : false;
     }
     this.#logger.debug(
       this.#probed ? `Bridge detected at ${this.#endpoint}.` : `No bridge at ${this.#endpoint}.`,
@@ -386,6 +400,39 @@ export class BridgeClient {
         this.#logger.error(`A push listener for "${event}" threw`, error);
       }
     }
+  }
+
+  /**
+   * Whether the socket route accepts a connection: the probe for a page whose `Origin` is
+   * `null`, which the bridge refuses on `/v1/health`. Closed before any frame is sent, so no
+   * token leaves the page.
+   */
+  #probeSocket(): Promise<boolean> {
+    return new Promise((resolve) => {
+      let socket: WebSocket;
+      try {
+        socket = new globalThis.WebSocket(BridgeClient.socketUrl(this.#endpoint));
+      } catch {
+        resolve(false);
+        return;
+      }
+      let done = false;
+      const finish = (detected: boolean): void => {
+        if (done) return;
+        done = true;
+        globalThis.clearTimeout(timer);
+        try {
+          socket.close(1000);
+        } catch {
+          // Already closing.
+        }
+        resolve(detected);
+      };
+      const timer = globalThis.setTimeout(() => { finish(false); }, REQUEST_TIMEOUT_MS);
+      socket.addEventListener('open', () => { finish(true); });
+      socket.addEventListener('error', () => { finish(false); });
+      socket.addEventListener('close', () => { finish(false); });
+    });
   }
 
   /** One HTTP GET, with its own timeout. Only the probe uses HTTP. */

@@ -5,7 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, test, vi } from 'vitest';
 
 import type { Logger } from '@vrcnext/plugin-api';
 
@@ -379,4 +379,44 @@ test('dispose closes the socket and stops reconnecting', () => {
   assert.equal(socket.readyState, FakeSocket.CLOSED);
   vi.advanceTimersByTime(60_000);
   assert.equal(FakeSocket.instances.length, before, 'no reconnect after dispose');
+});
+
+describe('on a page whose origin is null (VRCNext on Windows loads it from file://)', () => {
+  const realLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'null' } });
+  });
+  afterEach(() => {
+    if (realLocation) Object.defineProperty(globalThis, 'location', realLocation);
+    else Reflect.deleteProperty(globalThis, 'location');
+  });
+
+  test('the bridge refuses /v1/health, so the probe opens the socket and closes it unsent', async () => {
+    const bridge = client('');
+    const probing = bridge.probe();
+    await vi.waitFor(() => { assert.equal(FakeSocket.instances.length, 1); });
+    const socket = FakeSocket.instances.at(-1);
+    assert.ok(socket, 'a socket probe was opened');
+    assert.equal(socket.url, 'ws://127.0.0.1:42081/v1/ws');
+    socket.open();
+    assert.equal(await probing, true);
+    assert.deepEqual(socket.sent, [], 'no hello, so no token, on a probe');
+    assert.equal(socket.readyState, FakeSocket.CLOSED);
+    assert.equal(bridge.status, 'unpaired', 'detected: the user is asked for the token');
+  });
+
+  test('a socket that cannot open is still not detected', async () => {
+    const bridge = client('');
+    const probing = bridge.probe();
+    await vi.waitFor(() => { assert.equal(FakeSocket.instances.length, 1); });
+    FakeSocket.instances.at(-1)?.drop();
+    assert.equal(await probing, false);
+    assert.equal(bridge.status, 'not_detected');
+  });
+});
+
+test('a page with a real origin does not fall back to a socket probe', async () => {
+  const bridge = client('');
+  assert.equal(await bridge.probe(), false);
+  assert.equal(FakeSocket.instances.length, 0);
 });
