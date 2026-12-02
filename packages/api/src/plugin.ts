@@ -60,7 +60,10 @@ export interface PluginContext<S extends SettingsSchema = SettingsSchema> {
   readonly router: RouterApi;
   /** Needs `context-menu`. */
   readonly contextMenu: ContextMenuApi;
-  /** Needs `network`; hosts are checked against the manifest's `hosts`. */
+  /**
+   * Needs `network`; hosts are checked against the manifest's `hosts`. An address on this
+   * computer, the local network or a VPN also needs `network:local`.
+   */
   readonly http: HttpApi;
   /** Needs `clipboard`. */
   readonly clipboard: ClipboardApi;

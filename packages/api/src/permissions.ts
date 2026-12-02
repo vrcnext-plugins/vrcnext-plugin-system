@@ -38,6 +38,13 @@ export const PERMISSIONS = {
       'Make HTTP requests. Each host is asked about before its first request, declared in plugin.json or not.',
     tone: 'medium',
   },
+  'network:local': {
+    description:
+      'Reach this computer, your local network and your VPN: routers, a NAS, other programs running ' +
+      'on this machine, and the cloud metadata address. Websites cannot reach these. Each such host ' +
+      'is still asked about, and named as local when it is.',
+    tone: 'high',
+  },
   notifications: {
     description: 'Show toasts, confirmation dialogs and desktop notifications.',
     tone: 'low',

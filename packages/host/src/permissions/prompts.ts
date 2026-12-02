@@ -114,6 +114,49 @@ export function networkPrompt(plugin: PluginSubject, url: URL, init: RequestInit
   });
 }
 
+/** Where a non-public address is, in the words a prompt uses. */
+export type LocalPlace = 'computer' | 'network';
+
+const LOCAL_PLACE_TEXT: Readonly<Record<LocalPlace, string>> = {
+  computer: 'an address on this computer',
+  network: 'an address on your local network or VPN',
+};
+
+/**
+ * The prompt for a host that is, or resolves to, an address that is not public.
+ *
+ * Saved under `network:local`, separately from the ordinary `network` grant for the same host, so
+ * agreeing to talk to a name before anyone knew where it pointed says nothing about this.
+ */
+export function localNetworkPrompt(
+  plugin: PluginSubject,
+  url: URL,
+  init: RequestInit | undefined,
+  place: LocalPlace,
+): PromptRequest {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const body = init?.body;
+  return build(plugin, {
+    kind: 'network:local',
+    target: networkTarget(method, url.host),
+    lead: `wants to ${networkVerb(method)}`,
+    headline: `${url.host}, ${LOCAL_PLACE_TEXT[place]}`,
+    tone: 'high',
+    details: [
+      {
+        label: 'What that allows',
+        value:
+          place === 'computer'
+            ? 'This reaches programs running on this computer, which websites cannot. Allow it only for a service you run and trust this plugin with.'
+            : 'This reaches a device on your own network or VPN — a router, a NAS, a server of yours — which websites cannot. Allow it only for a service you run and trust this plugin with.',
+      },
+      { label: 'Request', value: `${method} ${url.href}` },
+      { label: 'Headers', value: headersText(init?.headers) },
+      { label: 'Body', value: detailText(typeof body === 'string' ? body : body === undefined || body === null ? undefined : '(binary body)') },
+    ],
+  });
+}
+
 export function actionPrompt(plugin: PluginSubject, action: string, payload: unknown): PromptRequest {
   return build(plugin, {
     kind: 'host:actions',
