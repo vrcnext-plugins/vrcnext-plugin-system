@@ -51,6 +51,9 @@ function placeOfV6(text: string): LocalPlace | 'public' {
     return placeOfV4([high >> 8, high & 0xff, low >> 8, low & 0xff]);
   }
   if (/^fe[89ab]/u.test(address)) return 'link-local';
+  // fec0::/10 is the deprecated site-local range: still routed inside networks that never
+  // renumbered, so never public. As the bridge classes it.
+  if (/^fe[c-f][0-9a-f]:/u.test(address)) return 'network';
   if (/^f[cd]/u.test(address) || address.startsWith('ff')) return 'network';
   return 'public';
 }

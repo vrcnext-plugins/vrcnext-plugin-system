@@ -15,6 +15,8 @@ test('address literals are placed exactly, as URL writes them', () => {
     ['http://169.254.169.254/', 'link-local'],
     ['http://[fd7a:115c:a1e0::1]/', 'network'],
     ['http://[fe80::1]/', 'link-local'],
+    ['http://[fec0::1]/', 'network'],
+    ['http://[feff::1]/', 'network'],
     ['http://[::7f00:1]/', 'computer'],
     ['http://[64:ff9b::7f00:1]/', 'computer'],
     ['http://127.0.0.1./', 'computer'],
