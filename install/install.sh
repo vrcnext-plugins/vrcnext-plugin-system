@@ -178,7 +178,7 @@ if (( DRY_RUN )); then
   else
     note "settings:      enable \"$THEME_NAME\" in $SETTINGS if jq is present and VRCNext is closed"
   fi
-  note "then:          wait for http://$BRIDGE_ADDR/v1/health, POST /v1/plugins/build, print token"
+  note "then:          wait for http://$BRIDGE_ADDR/v1/health, run $BRIDGE_BIN --build-plugins, print token"
   [[ -f "$TOKEN_FILE" ]] && note "existing install detected: plugins/, state.json and token are kept"
   exit 0
 fi
@@ -255,11 +255,15 @@ rm -rf "$DATA_DIR/host"
 mv "$DATA_DIR/host.new" "$DATA_DIR/host"
 note "bin/vrcnext-bridge, bin/esbuild (+ .sha256), host/"
 
-# theme folder: VRCNext lists a custom theme by folder; info.json carries author/version.
+# theme folder: VRCNext lists a custom theme by folder; info.json carries author/version. The
+# version is the host's, as its sources declare it: --version may be "latest".
+THEME_VERSION="$(sed -n "s/^export const API_VERSION = ['\"]\([0-9A-Za-z.+-]\{1,32\}\)['\"];*\$/\1/p" \
+  "$DATA_DIR/host/packages/host/src/api-version.ts" 2>/dev/null | head -n 1 || true)"
+THEME_VERSION="${THEME_VERSION:-unknown}"
 cat > "$THEME_DIR/info.json" <<JSON
 {
   "author": "vrcnext-plugins",
-  "version": "$HOST_VERSION"
+  "version": "$THEME_VERSION"
 }
 JSON
 note "theme folder $THEME_DIR"

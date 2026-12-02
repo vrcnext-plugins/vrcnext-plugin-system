@@ -137,7 +137,7 @@ if ($DryRun) {
   Write-Note "autostart:     Scheduled Task '$TaskName' at logon (fallback: $StartupCmd)"
   if ($PinPort) { Write-Note "settings:      set LocalHttpPort=$PinPort and enable `"$ThemeName`" in $Settings" }
   else { Write-Note "settings:      enable `"$ThemeName`" in $Settings if VRCNext is closed" }
-  Write-Note "then:          wait for http://$BridgeAddr/v1/health, POST /v1/plugins/build, print token"
+  Write-Note "then:          wait for http://$BridgeAddr/v1/health, run `"$BridgeBin`" --build-plugins, print token"
   if (Test-Path $TokenFile) { Write-Note 'existing install detected: plugins\, state.json and token are kept' }
   exit 0
 }
@@ -161,6 +161,13 @@ try {
   New-Item -ItemType Directory -Path "$Tmp\host" | Out-Null
   Expand-TarGz "$Tmp\$HostAsset" "$Tmp\host" @()
   if (-not (Test-Path "$Tmp\host\packages\host\src\index.ts")) { Fail "$HostAsset does not contain packages/host/src/index.ts" }
+  # The theme's version is the host's, as the sources declare it: -Version may be 'latest'.
+  $ThemeVersion = 'unknown'
+  $apiVersionFile = "$Tmp\host\packages\host\src\api-version.ts"
+  if (Test-Path $apiVersionFile) {
+    $m = [regex]::Match((Get-Content -Raw $apiVersionFile), "export const API_VERSION = ['`"]([0-9A-Za-z.+-]{1,32})['`"]")
+    if ($m.Success) { $ThemeVersion = $m.Groups[1].Value }
+  }
   Write-Note 'sha256 ok'
 
   Write-Step "Downloading esbuild $EsbuildVersion ($EsbuildPlatform)"
@@ -200,7 +207,7 @@ try {
   Move-Item "$hostDir.new" $hostDir
   Write-Note 'bin\vrcnext-bridge.exe, bin\esbuild.exe (+ .sha256), host\'
 
-  $info = "{`n  `"author`": `"vrcnext-plugins`",`n  `"version`": `"$HostVersion`"`n}`n"
+  $info = "{`n  `"author`": `"vrcnext-plugins`",`n  `"version`": `"$ThemeVersion`"`n}`n"
   [IO.File]::WriteAllText((Join-Path $ThemeDir 'info.json'), $info)
   Write-Note "theme folder $ThemeDir"
 
@@ -270,18 +277,23 @@ try {
   if (-not (Test-Path $TokenFile)) { Fail "token file $TokenFile was not created by the bridge" }
   $token = (Get-Content -Raw $TokenFile).Trim()
 
+  # Built by the binary itself rather than over HTTP: the daemon's REST call surface is off unless
+  # it is started with --dev, so POST /v1/plugins/build answers 404 on a normal install. Same code,
+  # same paths, no socket. Start-Process, because PowerShell 5.1 turns a native program's stderr
+  # into terminating errors under $ErrorActionPreference = 'Stop'.
   Write-Step 'Building the plugin bundle'
-  try {
-    $resp = Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Method Post -Uri "http://$BridgeAddr/v1/plugins/build" `
-      -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/json' -Body '{}'
-  } catch {
-    $body = ''
-    if ($_.Exception.Response) {
-      try { $body = (New-Object IO.StreamReader($_.Exception.Response.GetResponseStream())).ReadToEnd() } catch {}
-    }
-    Fail "POST /v1/plugins/build failed: $($_.Exception.Message) $body"
+  $buildOut = Join-Path $Tmp 'build.json'
+  $buildErr = Join-Path $Tmp 'build.err'
+  $proc = Start-Process -FilePath $BridgeBin -ArgumentList '--build-plugins' -WorkingDirectory $DataDir `
+    -NoNewWindow -Wait -PassThru -RedirectStandardOutput $buildOut -RedirectStandardError $buildErr
+  $report = if (Test-Path $buildOut) { Get-Content -Raw $buildOut } else { '' }
+  if ($proc.ExitCode -ne 0) {
+    $errText = if (Test-Path $buildErr) { Get-Content -Raw $buildErr } else { '' }
+    $detail = "$errText $report".Trim()
+    if ($detail.Length -gt 600) { $detail = $detail.Substring(0, 600) }
+    Fail "building the bundle failed: $detail"
   }
-  if ($resp.Content -notmatch '"ok"\s*:\s*true') { Fail "build failed: $($resp.Content)" }
+  if ($report -notmatch '"ok"\s*:\s*true') { Fail "build failed: $report" }
   $bundle = Join-Path $ThemeDir 'vrcnext-plugin-host.js'
   if (-not (Test-Path $bundle)) { Fail "build reported ok but $bundle is missing" }
   Write-Note $bundle
