@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 
-import { isNotPublicRefusal, placeOfHost, placeOfRefusal } from './local-address.js';
+import { isAddressLiteral, isNotPublicRefusal, placeOfHost, placeOfRefusal } from './local-address.js';
 
 test('address literals are placed exactly, as URL writes them', () => {
   const cases: readonly [string, string][] = [
@@ -12,9 +12,12 @@ test('address literals are placed exactly, as URL writes them', () => {
     ['http://172.16.0.1/', 'network'],
     ['http://192.168.2.11/', 'network'],
     ['http://100.110.97.44/', 'network'],
-    ['http://169.254.169.254/', 'network'],
+    ['http://169.254.169.254/', 'link-local'],
     ['http://[fd7a:115c:a1e0::1]/', 'network'],
-    ['http://[fe80::1]/', 'network'],
+    ['http://[fe80::1]/', 'link-local'],
+    ['http://[::7f00:1]/', 'computer'],
+    ['http://[64:ff9b::7f00:1]/', 'computer'],
+    ['http://127.0.0.1./', 'computer'],
     ['http://[::ffff:127.0.0.1]/', 'computer'],
     ['http://2130706433/', 'computer'],
     ['http://93.184.216.34/', 'public'],
@@ -37,11 +40,16 @@ test('conventionally local names are placed, any other name is not', () => {
   assert.equal(placeOfHost('api.example.com'), undefined);
 });
 
-test("the bridge's refusal is recognised and its address placed", () => {
-  const detail = 'not_public: loop.example.com (127.0.0.1) is not a public address';
-  assert.equal(isNotPublicRefusal(detail), true);
+test("the bridge's refusal is recognised and its class taken as given", () => {
+  assert.equal(isNotPublicRefusal('not_public: computer: loop.example.com (127.0.0.1) is not a public address'), true);
   assert.equal(isNotPublicRefusal('denied: the user did not confirm'), false);
-  assert.equal(placeOfRefusal(detail, 'loop.example.com'), 'computer');
-  assert.equal(placeOfRefusal('not_public: x (fd00::1) is not a public address', 'x.example.com'), 'network');
-  assert.equal(placeOfRefusal('not_public: x.example.com is not a public address', 'x.example.com'), 'network');
+  assert.equal(placeOfRefusal('not_public: computer: loop.example.com (127.0.0.1) is not a public address'), 'computer');
+  assert.equal(placeOfRefusal('not_public: link-local: m.example.com (169.254.169.254) is not a public address'), 'link-local');
+  assert.equal(placeOfRefusal('not_public: network: x (fd00::1) is not a public address'), 'network');
+  assert.equal(placeOfRefusal('not_public: garbled'), 'network');
+});
+
+test('address literals are told from names', () => {
+  for (const host of ['127.0.0.1', '[::1]', '[64:ff9b::7f00:1]']) assert.equal(isAddressLiteral(host), true, host);
+  for (const host of ['localhost', 'nas', '1.example.com', '127.0.0.1.nip.io']) assert.equal(isAddressLiteral(host), false, host);
 });

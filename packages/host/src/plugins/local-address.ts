@@ -19,11 +19,11 @@ const LOCAL_SUFFIXES: readonly string[] = ['.local', '.lan', '.home.arpa', '.int
 function placeOfV4(octets: readonly number[]): LocalPlace | 'public' {
   const [a = 0, b = 0] = octets;
   if (a === 127 || a === 0) return 'computer';
+  if (a === 169 && b === 254) return 'link-local';
   if (
     a === 10 ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
-    (a === 169 && b === 254) ||
     (a === 100 && b >= 64 && b <= 127) ||
     a >= 224
   ) {
@@ -43,13 +43,15 @@ function placeOfV6(text: string): LocalPlace | 'public' {
   const address = text.toLowerCase();
   if (address === '::1' || address === '::') return 'computer';
   // IPv4 embedded as IPv4-mapped or NAT64: as `URL` writes them, two hex groups at the end.
-  const embedded = /^(?:::ffff:|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/u.exec(address);
+  // IPv4-compatible (`::7f00:1`) too, which the bridge reads the same way.
+  const embedded = /^(?:::ffff:|64:ff9b::|::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/u.exec(address);
   if (embedded !== null) {
     const high = Number.parseInt(embedded[1] ?? '0', 16);
     const low = Number.parseInt(embedded[2] ?? '0', 16);
     return placeOfV4([high >> 8, high & 0xff, low >> 8, low & 0xff]);
   }
-  if (/^f[cd]/u.test(address) || /^fe[89ab]/u.test(address) || address.startsWith('ff')) return 'network';
+  if (/^fe[89ab]/u.test(address)) return 'link-local';
+  if (/^f[cd]/u.test(address) || address.startsWith('ff')) return 'network';
   return 'public';
 }
 
@@ -68,15 +70,18 @@ export function placeOfHost(hostname: string): LocalPlace | 'public' | undefined
 }
 
 /**
- * Where the address in a bridge `not_public` refusal is.
- *
- * The bridge writes `not_public: <host> (<address>) is not a public address`; without an address
- * in it, the host is placed by name, and a name that cannot be placed counts as the network.
+ * The class in a bridge `not_public` refusal: `not_public: <class>: <host> (<address>) is not a
+ * public address`. The bridge decides it from the address it resolved, so it is taken as given;
+ * anything unreadable counts as the local network.
  */
-export function placeOfRefusal(detail: string, hostname: string): LocalPlace {
-  const address = /\(([^()\s]+)\)/u.exec(detail)?.[1];
-  const place = address === undefined ? placeOfHost(hostname) : placeOfHost(address.includes(':') ? `[${address}]` : address);
-  return place === 'computer' ? 'computer' : 'network';
+export function placeOfRefusal(detail: string): LocalPlace {
+  const found = /^not_public: ([a-z-]+):/u.exec(detail)?.[1];
+  return found === 'computer' || found === 'link-local' ? found : 'network';
+}
+
+/** Whether `hostname` (a `URL.hostname`) is an address literal, as `URL` normalises them. */
+export function isAddressLiteral(hostname: string): boolean {
+  return hostname.startsWith('[') || /^\d{1,3}(?:\.\d{1,3}){3}$/u.test(hostname);
 }
 
 /** Whether `error` is the bridge refusing a host because it is not public. */

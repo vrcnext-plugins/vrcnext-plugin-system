@@ -38,7 +38,7 @@ import {
 } from '@vrcnext/plugin-api';
 
 import { NativeRequestError, type BridgeClient } from '../capabilities/native.js';
-import { isNotPublicRefusal, placeOfHost, placeOfRefusal } from './local-address.js';
+import { isAddressLiteral, isNotPublicRefusal, placeOfHost, placeOfRefusal } from './local-address.js';
 import type { EventRouter } from '../events/event-router.js';
 import type { PluginGate } from '../permissions/plugin-gate.js';
 import {
@@ -50,6 +50,7 @@ import {
   gamelogPrompt,
   interceptPrompt,
   localNetworkPrompt,
+  type LocalPlace,
   networkPrompt,
   oscPrompt,
   vrchatPrompt,
@@ -247,7 +248,7 @@ function refuseCredentials(url: URL, init: RequestInit | undefined): void {
 }
 
 /** What `init` carries that the bridge can be told about. Anything else has no wire form. */
-function outboundParams(url: URL, init: RequestInit | undefined, allowLocal: boolean): Record<string, unknown> {
+function outboundParams(url: URL, init: RequestInit | undefined, allowLocal: LocalPlace | undefined): Record<string, unknown> {
   const body = init?.body;
   if (body !== undefined && body !== null && typeof body !== 'string') {
     throw new PermissionError('network', 'only a string body can be sent through the bridge', url.host);
@@ -258,9 +259,9 @@ function outboundParams(url: URL, init: RequestInit | undefined, allowLocal: boo
     method: (init?.method ?? 'GET').toUpperCase(),
     headers: Object.fromEntries(headers.entries()),
     ...(typeof body === 'string' ? { body } : {}),
-    // Only ever sent as `true`, and only once the plugin holds `network:local` and the user was
-    // asked about this host as a local one. Leaving it out is the bridge's public-only default.
-    ...(allowLocal ? { allowLocal: true } : {}),
+    // The one class of local address the user was asked about, and only then; leaving it out is
+    // the bridge's public-only default.
+    ...(allowLocal === undefined ? {} : { allowLocal }),
   };
 }
 
@@ -278,11 +279,10 @@ function outboundParams(url: URL, init: RequestInit | undefined, allowLocal: boo
  * saying where it means to go; the answer is the user's.
  *
  * A host on this computer, the local network or a VPN needs `network:local` as well, and is asked
- * about in words that say so. The page can only tell for an address literal or a conventionally
- * local name; any other name is sent as public-only, and when the bridge refuses it with
- * `not_public` a plugin holding `network:local` gets the local prompt and one retry with
- * `allowLocal`. Without the permission the refusal reaches the plugin as a `PermissionError`
- * naming `network:local`, so it can tell what it lacks.
+ * about in words that say which: an address literal before anything is sent, a name once the
+ * bridge reports what it resolved to. The bridge is then told the one class the user agreed to
+ * (`allowLocal`). Without the permission such a request fails with a `PermissionError` naming
+ * `network:local`.
  */
 export class GatedHttp implements HttpApi {
   readonly #gate: PluginGate;
@@ -307,17 +307,17 @@ export class GatedHttp implements HttpApi {
     }
     // Before the prompt: a request that cannot be made is not worth asking the user about.
     refuseCredentials(parsed, init);
-    const place = placeOfHost(parsed.hostname);
-    // A literal is certain, so it needs the permission outright. A name is only a convention — a
-    // `.ts.net` name can be public through Funnel — so without the permission it takes the
-    // ordinary path and the bridge decides from what it resolves to.
-    const literal = parsed.hostname.startsWith('[') || /^[\d.]+$/u.test(parsed.hostname);
-    const local =
-      place !== undefined && place !== 'public' && (literal || this.#gate.has('network:local'));
-    if (local) {
+    // A literal is placed exactly, so a local one needs the permission and its own prompt before
+    // anything is sent. A name — even a conventionally local one, which can be public through
+    // Tailscale Funnel or a split horizon — goes as public first and the bridge says what it is.
+    const literal = isAddressLiteral(parsed.hostname);
+    const literalPlace = literal ? placeOfHost(parsed.hostname) : undefined;
+    let scope: LocalPlace | undefined;
+    if (literalPlace !== undefined && literalPlace !== 'public') {
       // Both categories: `network:local` widens `network`, it does not replace it.
       this.#gate.requireCategory('network');
-      await this.#gate.check(localNetworkPrompt(this.#gate.subject, parsed, init, place));
+      await this.#gate.check(localNetworkPrompt(this.#gate.subject, parsed, init, literalPlace));
+      scope = literalPlace;
     } else {
       await this.#gate.check(networkPrompt(this.#gate.subject, parsed, init));
     }
@@ -327,24 +327,62 @@ export class GatedHttp implements HttpApi {
     signal.throwIfAborted();
     const bridge = this.#bridge;
     if (bridge?.status === 'connected') {
-      if (local) return this.#viaBridge(bridge, { url: parsed, init, allowLocal: true }, signal);
-      try {
-        return await this.#viaBridge(bridge, { url: parsed, init, allowLocal: false }, signal);
-      } catch (error) {
-        if (!(error instanceof NativeRequestError) || !isNotPublicRefusal(error.detail)) throw error;
-        if (!this.#gate.has('network:local')) {
-          throw new PermissionError('network:local', `${parsed.host} is not a public address`, parsed.host);
-        }
-        const found = placeOfRefusal(error.detail, parsed.hostname);
-        await this.#gate.check(localNetworkPrompt(this.#gate.subject, parsed, init, found));
-        signal.throwIfAborted();
-        return this.#viaBridge(bridge, { url: parsed, init, allowLocal: true }, signal);
-      }
+      return this.#bridgeFetch(bridge, { url: parsed, init, allowLocal: scope }, signal);
     }
+    await this.#checkFallback(parsed, init, scope);
     // Without the bridge this is the page's own fetch, which would attach the page's cookies to
     // a same-site URL and its referrer to any of them. Neither is the plugin's to send, and the
     // caller cannot loosen it: these come after `init`.
     return globalThis.fetch(parsed, { ...init, signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  }
+
+  /**
+   * The page's own `fetch` resolves names itself and checks nothing, so a host the page can place
+   * as local — a literal, or a conventionally local name — is refused there without
+   * `network:local`, and asked about as local with it. A name the page cannot place is not
+   * checked at all on this path: only the bridge can resolve it.
+   */
+  async #checkFallback(url: URL, init: RequestInit | undefined, asked: LocalPlace | undefined): Promise<void> {
+    const place = placeOfHost(url.hostname);
+    if (place === undefined || place === 'public' || place === asked) return;
+    if (!this.#gate.has('network:local')) {
+      throw new PermissionError('network:local', `${url.host} is on this computer or its network`, url.host);
+    }
+    await this.#gate.check(localNetworkPrompt(this.#gate.subject, url, init, place));
+  }
+
+  /**
+   * One request through the bridge, re-asked in local words while the bridge reports the host as
+   * a class of address the user has not been asked about.
+   *
+   * The bridge only ever reaches public addresses plus the one class named in `allowLocal`, so
+   * a name that re-resolves between the prompt and the connect — from the local network to this
+   * computer, say, or to the metadata address — comes back refused with what it found, and is
+   * asked about as that, rather than reached under an answer to a different question.
+   */
+  async #bridgeFetch(
+    bridge: BridgeClient,
+    first: { readonly url: URL; readonly init: RequestInit | undefined; readonly allowLocal: LocalPlace | undefined },
+    signal: AbortSignal,
+  ): Promise<Response> {
+    const { url, init } = first;
+    let scope = first.allowLocal;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await this.#viaBridge(bridge, { url, init, allowLocal: scope }, signal);
+      } catch (error) {
+        if (!(error instanceof NativeRequestError) || !isNotPublicRefusal(error.detail)) throw error;
+        if (!this.#gate.has('network:local')) {
+          throw new PermissionError('network:local', `${url.host} is not a public address`, url.host);
+        }
+        const found = placeOfRefusal(error.detail);
+        // The same class refused twice, or a name that keeps moving: not something to keep asking.
+        if (found === scope || attempt >= 2) throw error;
+        await this.#gate.check(localNetworkPrompt(this.#gate.subject, url, init, found));
+        signal.throwIfAborted();
+        scope = found;
+      }
+    }
   }
 
   /**
@@ -353,7 +391,7 @@ export class GatedHttp implements HttpApi {
    */
   async #viaBridge(
     bridge: BridgeClient,
-    request: { readonly url: URL; readonly init: RequestInit | undefined; readonly allowLocal: boolean },
+    request: { readonly url: URL; readonly init: RequestInit | undefined; readonly allowLocal: LocalPlace | undefined },
     signal: AbortSignal,
   ): Promise<Response> {
     const { url, init, allowLocal } = request;

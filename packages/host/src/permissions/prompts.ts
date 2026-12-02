@@ -115,11 +115,21 @@ export function networkPrompt(plugin: PluginSubject, url: URL, init: RequestInit
 }
 
 /** Where a non-public address is, in the words a prompt uses. */
-export type LocalPlace = 'computer' | 'network';
+export type LocalPlace = 'computer' | 'network' | 'link-local';
 
 const LOCAL_PLACE_TEXT: Readonly<Record<LocalPlace, string>> = {
   computer: 'an address on this computer',
   network: 'an address on your local network or VPN',
+  'link-local': 'a link-local address, where cloud servers hand out their credentials',
+};
+
+const LOCAL_PLACE_RISK: Readonly<Record<LocalPlace, string>> = {
+  computer:
+    'This reaches programs running on this computer, which websites cannot. Allow it only for a service you run and trust this plugin with.',
+  network:
+    'This reaches a device on your own network or VPN — a router, a NAS, a server of yours — which websites cannot. Allow it only for a service you run and trust this plugin with.',
+  'link-local':
+    'On a cloud machine this address (169.254.169.254) answers with the machine\'s own access keys. At home it is a device that has no proper address. Almost no plugin needs it.',
 };
 
 /**
@@ -138,17 +148,16 @@ export function localNetworkPrompt(
   const body = init?.body;
   return build(plugin, {
     kind: 'network:local',
-    target: networkTarget(method, url.host),
+    // Keyed on the class too: agreeing to a name on the local network says nothing about the
+    // same name once it resolves to this computer or to the metadata address.
+    target: `${networkTarget(method, url.host)} ${place}`,
     lead: `wants to ${networkVerb(method)}`,
     headline: `${url.host}, ${LOCAL_PLACE_TEXT[place]}`,
     tone: 'high',
     details: [
       {
         label: 'What that allows',
-        value:
-          place === 'computer'
-            ? 'This reaches programs running on this computer, which websites cannot. Allow it only for a service you run and trust this plugin with.'
-            : 'This reaches a device on your own network or VPN — a router, a NAS, a server of yours — which websites cannot. Allow it only for a service you run and trust this plugin with.',
+        value: LOCAL_PLACE_RISK[place],
       },
       { label: 'Request', value: `${method} ${url.href}` },
       { label: 'Headers', value: headersText(init?.headers) },
