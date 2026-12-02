@@ -145,13 +145,15 @@ export class DebugHub implements Disposable {
   #installPageErrors(): void {
     if (typeof globalThis.addEventListener !== 'function') return;
     // Capture phase: a failed <img>/<script> load fires `error` on the element and never bubbles.
-    globalThis.addEventListener('error', this.#onPageError, true);
+    globalThis.addEventListener('error', this.#onPageError, { capture: true });
     globalThis.addEventListener('unhandledrejection', this.#onRejection);
   }
 
   #uninstallPageErrors(): void {
     if (typeof globalThis.removeEventListener !== 'function') return;
-    globalThis.removeEventListener('error', this.#onPageError, true);
+    // The options object, not a bare `true`: Node 22's EventTarget does not treat the boolean as
+    // the capture flag on removal, so the listener stayed and kept recording after `enabled = false`.
+    globalThis.removeEventListener('error', this.#onPageError, { capture: true });
     globalThis.removeEventListener('unhandledrejection', this.#onRejection);
   }
 
