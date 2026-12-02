@@ -12,7 +12,7 @@
  */
 
 import { API_VERSION } from '../api-version.js';
-import type { BridgeClient } from '../capabilities/native.js';
+import { opaqueOrigin, type BridgeClient } from '../capabilities/native.js';
 import type { DebugHub } from '../log/debug-hub.js';
 import type { LogSink } from '../log/log-sink.js';
 import type { PluginManager } from '../plugins/plugin-manager.js';
@@ -89,7 +89,8 @@ export class AboutPanel {
       panel.appendChild(description(`${String(pending)} installed plugin(s) are not in this bundle yet; restart VRCNext to run them.`));
     }
     panel.appendChild(row('Plugin API version', value(API_VERSION)));
-    panel.appendChild(row('Page origin', value(globalThis.location.origin)));
+    const pageOrigin = globalThis.location.origin;
+    panel.appendChild(row('Page origin', value(opaqueOrigin() ? `${pageOrigin} (requests send Origin: null)` : pageOrigin)));
     panel.appendChild(
       row(
         'Verbose debug logging',

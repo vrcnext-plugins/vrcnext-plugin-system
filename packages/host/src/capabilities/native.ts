@@ -17,7 +17,8 @@
  * forces a CORS preflight. That is half of the daemon's defence against arbitrary web pages
  * reaching it; the socket has no preflight, so the daemon checks its `Origin` header instead.
  *
- * VRCNext on Windows loads the page from `file://`, so the browser sends `Origin: null`, which
+ * VRCNext on Windows loads the page from `file://`, so the browser sends `Origin: null` (while
+ * `location.origin` reads `"file://"` in WebView2, so the protocol decides, not that string), which
  * the bridge (0.6.4 and later) admits on the socket upgrade only, never on `/v1/health`. On such
  * a page a failed HTTP probe is followed by a socket probe: open `/v1/ws`, take the open as "a
  * daemon is there", and close without a hello.
@@ -90,10 +91,16 @@ function writeStored(key: string, value: string | undefined): boolean {
   }
 }
 
-/** Whether this page's origin is opaque (`null`), as VRCNext's `file://` page on Windows is. */
-function opaqueOrigin(): boolean {
+/**
+ * Whether this page's requests carry `Origin: null`, as VRCNext's `file://` page on Windows does.
+ * `location.origin` does not say so: Chromium (and so WebView2) reports `"file://"` for a
+ * `file:` page while sending `Origin: null`, so anything that is not an http(s) page counts.
+ */
+export function opaqueOrigin(): boolean {
   try {
-    return globalThis.location.origin === 'null';
+    const { origin, protocol } = globalThis.location;
+    if (origin === 'null' || protocol === 'file:') return true;
+    return !/^https?:\/\//.test(origin);
   } catch {
     return false;
   }
@@ -304,7 +311,10 @@ export class BridgeClient {
       this.#probed = (health as { ok?: unknown }).ok === true;
     } catch {
       // Not running is a normal state and not worth a warning on every boot.
-      this.#probed = opaqueOrigin() ? await this.#probeSocket() : false;
+      // An open socket already proves a daemon; otherwise probe one without a hello.
+      this.#probed = opaqueOrigin()
+        ? this.#socket?.open === true || await this.#probeSocket()
+        : false;
     }
     this.#logger.debug(
       this.#probed ? `Bridge detected at ${this.#endpoint}.` : `No bridge at ${this.#endpoint}.`,

@@ -11,6 +11,7 @@ import type { Logger } from '@vrcnext/plugin-api';
 
 import { LogSink } from '../log/log-sink.js';
 import {
+  opaqueOrigin,
   BridgeClient,
   NativeRequestError,
   NativeTransportError,
@@ -381,10 +382,14 @@ test('dispose closes the socket and stops reconnecting', () => {
   assert.equal(FakeSocket.instances.length, before, 'no reconnect after dispose');
 });
 
-describe('on a page whose origin is null (VRCNext on Windows loads it from file://)', () => {
+describe.each([
+  { name: 'whose origin is null', location: { origin: 'null', protocol: 'file:' } },
+  // WebView2/Chromium: a file: page reads "file://" yet sends Origin: null.
+  { name: 'loaded from file:// as WebView2 reports it', location: { origin: 'file://', protocol: 'file:' } },
+])('on a page $name (VRCNext on Windows loads it from file://)', ({ location }) => {
   const realLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
   beforeEach(() => {
-    Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'null' } });
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: location });
   });
   afterEach(() => {
     if (realLocation) Object.defineProperty(globalThis, 'location', realLocation);
@@ -413,6 +418,46 @@ describe('on a page whose origin is null (VRCNext on Windows loads it from file:
     assert.equal(await probing, false);
     assert.equal(bridge.status, 'not_detected');
   });
+
+  test('detect, then pair: the token opens the socket, the hello is accepted, and a re-probe reuses it', async () => {
+    const bridge = client('');
+    const probing = bridge.probe();
+    await vi.waitFor(() => { assert.equal(FakeSocket.instances.length, 1); });
+    FakeSocket.instances.at(-1)?.open();
+    assert.equal(await probing, true);
+    assert.equal(bridge.status, 'unpaired');
+
+    bridge.setToken('secret');
+    const socket = FakeSocket.instances.at(-1);
+    assert.ok(socket);
+    assert.equal(FakeSocket.instances.length, 2, 'pairing opens the main socket');
+    socket.open();
+    socket.welcome();
+    assert.equal(bridge.status, 'connected');
+
+    const before = FakeSocket.instances.length;
+    assert.equal(await bridge.probe(), true, '/v1/health still refused, the open socket answers');
+    assert.equal(FakeSocket.instances.length, before, 'no extra probe socket while connected');
+    assert.equal(bridge.status, 'connected');
+  });
+});
+
+test('opaqueOrigin: only http(s) pages carry a real origin', () => {
+  const realLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const at = (origin: string, protocol: string): boolean => {
+    Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin, protocol } });
+    return opaqueOrigin();
+  };
+  try {
+    assert.equal(at('file://', 'file:'), true);
+    assert.equal(at('null', 'file:'), true);
+    assert.equal(at('null', 'https:'), true);
+    assert.equal(at('http://localhost:5173', 'http:'), false);
+    assert.equal(at('https://example.com', 'https:'), false);
+  } finally {
+    if (realLocation) Object.defineProperty(globalThis, 'location', realLocation);
+    else Reflect.deleteProperty(globalThis, 'location');
+  }
 });
 
 test('a page with a real origin does not fall back to a socket probe', async () => {
